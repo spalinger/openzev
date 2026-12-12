@@ -2389,10 +2389,11 @@ community has delivered to them, invoices included, newest first, in the same
 table as the other lists: sent invoices, credit notes, annual statements,
 financial summaries, tariff overviews, the participation contract, and notices
 from the operator. Each row shows the type, the year, the delivery date and a
-<strong>Download</strong> button; use the type filter to narrow the list (<strong>Invoice</strong> gives
-the invoices alone), the year filter when documents span several years, and the
-community filter when you take part in more than one. On a phone each document
-is a small card.</p>
+<strong>Download</strong> button. Use the type tabs, the year filter when documents span
+several years, and the community filter when you take part in more than one.
+Switching communities clears an unavailable year. If the selected type has no
+matches, use <strong>All</strong> or <strong>Clear filter</strong> to show all types. On a phone the tabs
+wrap above the document cards.</p>
 <p>An <strong>invoice</strong> row shows its total and, where a credit note was set against it,
 the amount due beneath it, and whether payment is <strong>due</strong>, <strong>overdue</strong> or
 <strong>paid</strong>. A <strong>credit note</strong> row shows its amount, what is left of it, and where it
@@ -2676,10 +2677,9 @@ invoice</strong> to managers: it stays on record with its number.</p>
 <p>The filter above the table counts the period's rows: <strong>All</strong>, <strong>Drafts</strong>,
 <strong>Approved</strong>, <strong>Sent</strong> and <strong>Issues</strong> (rows with missing metering data, a
 generation conflict, a failed PDF, a failed email or no email address). Select one to show just
-those rows; select it again, <strong>All</strong> or <strong>Show all rows</strong> to clear it. A
-category with no rows, or with all of them, is left out. If the selected category empties,
-the page explains why and offers <strong>Show all rows</strong>. Paid invoices appear
-under <strong>All</strong> only. The <strong>Issues</strong> count remains visible while there are problems,
+those rows. Select it again or choose <strong>All</strong> to clear it. If the selected
+category empties, choose <strong>Show all rows</strong>. Paid invoices appear under <strong>All</strong>
+only. The <strong>Issues</strong> count remains visible while there are problems,
 including when the filter is selected. Changing period or community clears the filter.</p>
 <p>The <strong>batch actions</strong> in the command bar always act on the whole period,
 including rows hidden by a filter. The recommended next step is the page's one
@@ -2709,8 +2709,9 @@ community stops watching the previous period.</p>
 <p>The system calculates energy allocation and applies tariffs, creating a <strong>Draft</strong> invoice.</p>
 <p>Concurrent generation requests for the same participant run in sequence.
 The regeneration rules below apply to overlapping billing periods.</p>
-<p>Tariff-generation errors stay visible with <strong>Check tariffs</strong>, which opens the
-tariff configuration. Processing timeouts offer a status refresh.</p>
+<p>Price-source errors offer <strong>Review tariffs</strong>. Processing timeouts offer a status
+refresh. A batch with a known <a href="../07-tariff-configuration/#reading-a-dynamic-tariffs-price">dynamic pricing problem</a>
+is stopped before it is queued.</p>
 <h3 id="regenerating-an-existing-invoice">Regenerating an Existing Invoice<a class="headerlink" href="#regenerating-an-existing-invoice" title="Permanent link">&para;</a></h3>
 <p>While an invoice is a <strong>Draft</strong>, <strong>More → Regenerate invoice</strong> replaces it with a
 freshly calculated one. Use this after correcting metering data or tariff
@@ -2765,7 +2766,7 @@ expected amount and signed difference are plain text; an unchanged amount is
 shown only once. A shift between local and grid energy
 is shown in one line; other energy changes show old and new quantities. The source
 import link remains below the action. Loading or failed calculation prevents
-submission; a failed preview offers <strong>Retry</strong>, with <strong>Check tariffs</strong> for tariff
+submission; a failed preview offers <strong>Retry</strong>, with <strong>Review tariffs</strong> for price-source
 errors. This preview changes no invoice or invoice number. Confirmation calculates
 again, so changes made in the meantime can affect the final result.</p>
 <p>A flagged draft's stored PDF is labelled <strong>Stored PDF – changes not yet included</strong>.

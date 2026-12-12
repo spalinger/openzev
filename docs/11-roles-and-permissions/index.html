@@ -2884,6 +2884,7 @@ last name, and the platform role, then click <strong>Create account</strong>.</p
 <p>There is no password field: OpenZEV generates one and shows it once, with a
 <strong>Copy</strong> button beside it — share it with the account holder however you
 normally would, then select <strong>Saved, remove</strong>. They set their own password the first time they sign in.</p>
+<p>If the form identifies a field error, correct it and submit again without reopening the form.</p>
 <p>To create an account <strong>for a specific participant</strong>, use the community's
 Participants page instead — see below.</p>
 <h3 id="give-a-participant-an-account">Give a Participant an Account<a class="headerlink" href="#give-a-participant-an-account" title="Permanent link">&para;</a></h3>
@@ -3160,10 +3161,12 @@ access under <strong>ZEV settings → People &amp; access</strong>.</p>
    An account without a password shows the initial password setup instead.
    Copying a link alone does not change the password.</li>
 <li>
-<p><strong>Account with a password, or a manager/admin who never set one:</strong> choose <strong>Forgot your password?</strong> on the sign-in
+<p><strong>Account with a password or an active account with independent access:</strong> choose <strong>Forgot your password?</strong> on the sign-in
    page and follow the emailed link (requires working
    <a href="../10-email-configuration/">email delivery</a>). This proves ownership of the
    account's mailbox and establishes a password for independent access.
+   If a signup or invitation link activated the account but sign-in failed,
+   use this reset to set the first password.
    Without email, or for an account that only uses an external sign-in provider,
    someone with server access verifies the account owner's identity and sets a
    new password on the command line (the user then signs in with it; the
