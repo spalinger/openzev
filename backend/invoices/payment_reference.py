@@ -32,6 +32,15 @@ def reference_scheme(account: str, scor_enabled: bool) -> str:
     return "SCOR" if scor_enabled else "NON"
 
 
+def format_payment_reference(scheme: str, reference: str) -> str:
+    """Group a validated reference for manual entry just as it appears on the slip."""
+    if scheme == "QRR":
+        return esr.format(reference)
+    if scheme == "SCOR":
+        return iso11649.format(reference)
+    return ""
+
+
 _REFERENCE_CONSTRAINTS = {"unique_payment_reference_per_zev", "unique_reference_per_creditor_account"}
 _MAX_REFERENCE_ATTEMPTS = 10
 

@@ -256,7 +256,7 @@ The tab has three sections.
 | **Bank IBAN** | Account participants pay into; without it invoices carry no payment details or QR payment slip. An invalid IBAN is flagged next to the field and keeps you from saving | No |
 
 With an ordinary Swiss or Liechtenstein IBAN, **Add a payment reference to new invoices**
-prints an RF reference (SCOR) on the payment slip. Use it to match payments to
+prints an RF reference (SCOR) on the invoice and QR payment slip. Use it to match payments to
 invoices. This option starts enabled for new ZEVs. Existing ZEVs keep their setting.
 
 A QR-IBAN always uses a QR reference (QRR). If your bank gives you a six-digit

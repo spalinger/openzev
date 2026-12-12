@@ -372,6 +372,7 @@ export const it = {
             rounding: 'Arrotondamento a 5 centesimi (CHF)',
             dueRounding: 'Arrotondamento dell\'importo dovuto (CHF)',
             amountDue: 'Importo dovuto (CHF)',
+            paymentReference: 'Riferimento di pagamento con spazi',
             paidChf: 'Ricevuto (CHF)',
             creditApplications: 'Credito imputato',
             creditApplicationLoop: 'Ciclo sulle note di credito imputate',

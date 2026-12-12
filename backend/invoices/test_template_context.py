@@ -6,6 +6,7 @@ in the right language, monthly_data length matches months list).
 """
 
 from django.test import SimpleTestCase
+from stdnum import iso11649
 
 from invoices.template_context import (
     build_sample_invoice_context,
@@ -45,6 +46,14 @@ class BuildSampleInvoiceContextTests(SimpleTestCase):
         address_line2 = self.ctx["recipient"]["address_line2"]
         self.assertTrue(address_line2)
         self.assertEqual(self.ctx["participant"].address_line2, address_line2)
+
+    def test_preview_has_a_grouped_scor_reference_without_a_payment_slip(self):
+        invoice = self.ctx["invoice"]
+        self.assertEqual(invoice.reference_type, "SCOR")
+        self.assertEqual(invoice.payment_iban, self.ctx["issuer"]["iban"].replace(" ", ""))
+        self.assertTrue(iso11649.is_valid(invoice.payment_reference))
+        self.assertEqual(self.ctx["formatted_payment_reference"], iso11649.format(invoice.payment_reference))
+        self.assertIsNone(self.ctx["qr_svg"])
 
 
 class BuildSampleContractContextTests(SimpleTestCase):

@@ -381,6 +381,7 @@ export const en = {
             rounding: 'Rounding to 5 Rappen (CHF)',
             dueRounding: 'Rounding of the amount due (CHF)',
             amountDue: 'Amount due (CHF)',
+            paymentReference: 'Payment reference with spaces',
             paidChf: 'Received (CHF)',
             creditApplications: 'Credit applied',
             creditApplicationLoop: 'Loop over the credit notes applied',

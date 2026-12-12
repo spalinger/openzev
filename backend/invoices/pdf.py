@@ -34,7 +34,7 @@ from .pdf_charts import (
     _build_energy_flow_svg,
     _build_hourly_profile_chart_svg,
 )
-from .payment_reference import payment_address_error, reference_scheme, validate_reference
+from .payment_reference import format_payment_reference, payment_address_error, reference_scheme, validate_reference
 from .pdf_render import render_pdf
 from .pdf_stats import (
     _build_energy_summary,
@@ -339,7 +339,7 @@ def _build_template_context(
     _TABLE_ROW_MM = 6.5
     _TABLE_HEADER_MM = 6.4
     _CLOSING_MM = 23
-    _PAYMENT_MM = 14
+    _PAYMENT_MM = 14  # Room for the reference label and grouped value above the notes.
     _AVAILABLE_MM = 176  # 297 - 12 (top pad) - 106 (QR) - 3 (safety)
 
     summary_mm = _SUMMARY_SAVINGS_MM if savings_data else _SUMMARY_NO_SAVINGS_MM
@@ -386,6 +386,9 @@ def _build_template_context(
         # answered from the copy for templates written against the models.
         **template_parties(invoice, issuer, recipient),
         "qr_svg": qr_svg,
+        "formatted_payment_reference": (
+            format_payment_reference(invoice.reference_type, invoice.payment_reference) if qr_svg else ""
+        ),
         # A short, note-free invoice can share its first page with the standard
         # QR payment part.  Larger invoices retain a separate payment page
         # so their line items can never overlap the payment slip.  The height

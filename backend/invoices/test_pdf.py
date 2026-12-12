@@ -1055,6 +1055,26 @@ class InvoicePdfRenderingTests(TestCase):
         self.assertEqual(self._page_count(pdf), 2)
 
     @pytest.mark.slow
+    def test_long_payment_references_fit_beside_the_totals(self):
+        from weasyprint import HTML
+
+        # Exercise the full QRR length and the widest alphanumeric SCOR groups.
+        for reference in ("21 00000 00003 13947 14300 09017", "RF12 WWWW WWWW WWWW WWWW WWWW W"):
+            with self.subTest(reference=reference):
+                context = build_sample_invoice_context()
+                context["formatted_payment_reference"] = reference
+                document = HTML(string=_render_template(TEMPLATE_NAME, context)).render()
+                page = document.pages[0]._page_box
+                block, = _boxes_with_class(page, "payment-reference")
+                totals = _boxes_with_class(page, "totals")[0]
+                text_boxes = [box for box in block.descendants() if hasattr(box, "text")]
+                text = "".join("".join(box.text.split()) for box in text_boxes)
+                self.assertIn(reference.replace(" ", ""), text)
+                for box in text_boxes:
+                    self.assertLessEqual(box.position_x + box.width, totals.position_x)
+                    self.assertLessEqual(box.position_y + box.height, block.position_y + block.height + 0.1)
+
+    @pytest.mark.slow
     def test_long_recipient_text_stays_inside_its_column(self):
         from django.template.loader import render_to_string
         from weasyprint import HTML
@@ -1105,7 +1125,9 @@ class InvoicePdfRenderingTests(TestCase):
 
         self.participant.address_line2 = "W" * 200
         self.participant.save(update_fields=["address_line2"])
-        invoice = self._invoice()
+        invoice = self._invoice(
+            reference_type="SCOR", payment_reference="RF1800000000539007547034", payment_iban=self.zev.bank_iban,
+        )
         self._make_items(invoice, 9)
         # Exercise the render-time fallback after the estimate allows inline payment.
         self.assertTrue(_build_template_context(invoice)["inline_qr_payment"])
@@ -1122,6 +1144,8 @@ class InvoicePdfRenderingTests(TestCase):
         self.assertAlmostEqual(height_css, self._QR_HEIGHT_CSS, delta=self._TOLERANCE_CSS)
         self.assertLessEqual(page_h - (top_y + height_css), self._TOLERANCE_CSS)
         text = "".join(page.extract_text() for page in reader.pages)
+        body = text.replace(payment_text, "")
+        self.assertIn(invoice.payment_reference, "".join(body.split()))
         self.assertIn("W" * 200, "".join(text.split()))
         for i in range(9):
             self.assertIn(f"Item {i}", text)

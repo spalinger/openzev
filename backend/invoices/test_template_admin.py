@@ -497,13 +497,18 @@ class TemplateFieldCatalogEndpointTests(TestCase):
             for entry in group["fields"]
         }
         self.assertEqual(fields["{{ participant.full_name }}"]["example"], "Hans Beispiel")
+        reference = fields["{{ formatted_payment_reference }}"]["example"]
+        self.assertTrue(reference)
 
         preview = self.client.post(
             "/api/v1/invoices/invoices/preview-pdf-template/",
-            {"content": "{{ participant.full_name }}", "template_type": "invoice"},
+            {"content": resp.data["content"], "template_type": "invoice"},
             format="json",
         )
-        self.assertEqual(preview.data["html"], "Hans Beispiel")
+        self.assertEqual(preview.status_code, 200)
+        self.assertIn("Hans Beispiel", preview.data["html"])
+        self.assertIn("Payment reference", preview.data["html"])
+        self.assertIn(reference, preview.data["html"])
 
 
 class PdfTemplateOverrideIntegrityTests(TestCase):

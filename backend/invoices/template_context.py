@@ -11,6 +11,7 @@ from decimal import Decimal
 
 from .annual_statement import ANNUAL_TRANSLATIONS, _build_monthly_chart_svg
 from .contract_translations import CONTRACT_TRANSLATIONS
+from .payment_reference import format_payment_reference
 from .pdf_translations import CREDIT_TRANSLATIONS, INVOICE_TRANSLATIONS
 
 
@@ -55,9 +56,14 @@ def build_sample_invoice_context() -> dict:
     tr = dict(INVOICE_TRANSLATIONS.get("en", INVOICE_TRANSLATIONS["de"]))
     tr["notes_question"] = tr["notes_question"].format(email="info@example.com")
     address_line2 = "c/o Familie Beispiel"
+    issuer = _sample_issuer()
+    reference = "RF1800000000539007547034"
     return {
         "invoice": _Obj(
             invoice_number="INV-2026-001",
+            reference_type="SCOR",
+            payment_reference=reference,
+            payment_iban=issuer["iban"].replace(" ", ""),
             _status_display="Draft",
             subtotal_chf="450.00",
             # Numeric because the template compares this value with zero.
@@ -102,10 +108,10 @@ def build_sample_invoice_context() -> dict:
         "zev": _Obj(
             name="Solar Community Example",
             vat_number="CHE-123.456.789",
-            bank_iban="CH93 0076 2011 6238 5295 7",
+            bank_iban=issuer["iban"],
         ),
         # The invoice's copy of who it is from and to (#761).
-        "issuer": _sample_issuer(),
+        "issuer": issuer,
         "representative": _sample_representative(),
         "recipient": {
             "name": "Hans Beispiel", "name_lines": ["Hans Beispiel"], "title": "", "first_name": "Hans",
@@ -131,6 +137,7 @@ def build_sample_invoice_context() -> dict:
             city="Bern",
             email="hans@example.com",
         ),
+        "formatted_payment_reference": format_payment_reference("SCOR", reference),
         "qr_svg": None,
         # Both QRs are None in the sample for the same reason: rendering one
         # needs real data (a payable IBAN, a minted token), and a preview must

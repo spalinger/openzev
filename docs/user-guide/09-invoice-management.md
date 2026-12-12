@@ -2,7 +2,9 @@
 
 This guide covers generating, reviewing, and managing invoices for participants.
 
-When paying manually in e-banking, enter the structured reference printed on the invoice’s QR payment slip, if present.
+For manual payments, enter the **Payment reference** if shown above the notes
+or on the QR slip. Include leading zeros. The PDF shows the original amount
+due, so check the invoice status before paying.
 
 ## Billing Work by Period (Overview)
 

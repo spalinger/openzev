@@ -372,6 +372,7 @@ export const fr = {
             rounding: 'Arrondi à 5 centimes (CHF)',
             dueRounding: 'Arrondi du montant dû (CHF)',
             amountDue: 'Montant dû (CHF)',
+            paymentReference: 'Référence de paiement avec espaces',
             paidChf: 'Reçu (CHF)',
             creditApplications: 'Avoir imputé',
             creditApplicationLoop: 'Boucle sur les avoirs imputés',

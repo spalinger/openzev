@@ -17,6 +17,7 @@ from .engine import generate_invoice
 from .models import Invoice
 from .pdf import TEMPLATE_NAME, _build_template_context, _build_qr_svg, generate_pdf
 from .payment_reference import create_invoice_with_reference, reference_scheme
+from .pdf_translations import INVOICE_TRANSLATIONS
 from .readiness import compute_readiness
 from .serializers import InvoiceSerializer
 from .tasks import _render_pdfs, send_invoice_email_task
@@ -45,6 +46,13 @@ def payable_draft(participant):
 def approval_detail(zev):
     steps = compute_readiness(zev, START, END)["steps"]
     return next(step for step in steps if step["key"] == "approved").get("detail_data", {})
+
+
+def assert_no_body_reference(context):
+    assert not context["formatted_payment_reference"]
+    html = render_to_string(TEMPLATE_NAME, context)
+    assert 'class="payment-reference"' not in html
+    assert context["tr"]["payment_reference"] not in html
 
 
 @pytest.mark.parametrize("account,opt_in,scheme", [
@@ -109,10 +117,11 @@ def test_real_qr_payload_and_printed_reference(account, monkeypatch):
         return encode(data, **kwargs)
 
     monkeypatch.setattr(qrcode, "make", capture_payload)
+    display = esr.format(reference) if invoice.reference_type == "QRR" else iso11649.format(reference)
+    assert display.replace(" ", "") == reference
     for lang in ("de", "en", "fr", "it"):
         invoice.zev.invoice_language = lang
         context = _build_template_context(invoice)
-        display = esr.format(reference) if invoice.reference_type == "QRR" else iso11649.format(reference)
         slip = context["qr_svg"]
         assert display in slip
         payload = payloads.pop()
@@ -121,9 +130,29 @@ def test_real_qr_payload_and_printed_reference(account, monkeypatch):
         for inline in (True, False):
             html = render_to_string(TEMPLATE_NAME, {**context, "inline_qr_payment": inline})
             assert html.count(slip) == 1
-            invoice_body = html.replace(slip, "")
-            assert display not in invoice_body
+            invoice_body = html.split("<main", 1)[1].split("</main>", 1)[0]
+            assert invoice_body.count(INVOICE_TRANSLATIONS[lang]["payment_reference"]) == 1
+            assert invoice_body.count(display) == 1
             assert reference not in invoice_body
+
+
+@pytest.mark.parametrize("status", ["approved", "sent", "paid", "cancelled"])
+def test_issued_reference_stays_with_original_account_after_bank_change(status):
+    invoice = payable_draft(participant_for(QR, qr_creditor_number="001234"))
+    display = esr.format(invoice.payment_reference)
+    approve_invoice(invoice)
+    invoice.zev.bank_iban = ORDINARY
+    invoice.zev.save(update_fields=["bank_iban"])
+    Invoice.objects.filter(pk=invoice.pk).update(status=status)
+    if status == "paid":
+        invoice.payments.create(amount_chf=invoice.amount_due_chf, paid_on=END)
+    invoice.refresh_from_db()
+
+    context = _build_template_context(invoice)
+    html = render_to_string(TEMPLATE_NAME, context)
+    assert display in context["qr_svg"]
+    assert display in html.replace(context["qr_svg"], "")
+    assert ORDINARY not in "".join(html.split())
 
 
 def test_invalid_reference_fails_even_with_incomplete_address():
@@ -147,7 +176,9 @@ def test_legacy_invoice_keeps_non_after_scor_is_enabled():
         invoice_number="LEGACY", zev=participant.zev, participant=participant,
         period_start=START, period_end=END, total_chf=10,
     )
-    assert "LEGACY" in _build_qr_svg(legacy)
+    context = _build_template_context(legacy)
+    assert "LEGACY" in context["qr_svg"]
+    assert_no_body_reference(context)
     legacy.refresh_from_db()
     assert (legacy.reference_type, legacy.payment_reference) == ("NON", "")
 
@@ -292,7 +323,9 @@ def test_issued_non_invoice_on_a_qr_iban_renders_and_sends_without_a_slip(status
     Invoice.objects.filter(pk=invoice.pk).update(status=status, issuer={**invoice.issuer, "iban": QR})
     invoice.refresh_from_db()
     assert invoice.reference_type == "NON" and not invoice.pdf_file
-    assert _build_qr_svg(invoice) is None
+    context = _build_template_context(invoice)
+    assert context["qr_svg"] is None
+    assert_no_body_reference(context)
     send_invoice_email_task.run(str(invoice.pk), "participant@example.test")
     invoice.refresh_from_db()
     assert (invoice.status, invoice.pdf_status) == ("sent", "ready")
@@ -358,10 +391,14 @@ def test_cached_pdf_cannot_bypass_checked_payment_address(settings, tmp_path, ma
     assert not mailoutbox
 
 
-def test_zero_due_skips_structured_slip_even_without_addresses():
+@pytest.mark.parametrize("total,credit", [(0, 0), (-10, 0), (10, 10)])
+def test_nonpositive_due_omits_slip_and_body_reference(total, credit):
     invoice = generate_invoice(participant_for(QR), START, END)
-    invoice.total_chf = 0
+    invoice.total_chf = Decimal(total)
+    invoice.credit_applied_chf = Decimal(credit)
+    assert invoice.payment_reference
     assert _build_qr_svg(invoice, {}, {}) is None
+    assert_no_body_reference(_build_template_context(invoice))
 
 
 def test_invoice_detail_returns_read_only_payment_fields():

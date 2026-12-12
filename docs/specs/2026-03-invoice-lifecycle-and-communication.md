@@ -161,8 +161,9 @@ draft without a recoverable ordinary account requires regeneration to use the QR
 An issued NON invoice whose frozen account is a QR-IBAN (issued before structured
 references) cannot be regenerated, so it renders without a slip, as it did then.
 
-The slip prints and encodes the reference. For a positive amount due,
-`InvoiceDetailPage` shows the stored reference and a `CopyButton` below the totals.
+For a positive `amount_due_chf`, the default PDF shows the structured reference
+above the notes and on the QR slip (§8.4). `InvoiceDetailPage` shows the
+stored reference and a `CopyButton` below the totals.
 Archive transfers preserve it. A duplicate on the same account rejects the import.
 
 ### 3.2 InvoiceItem
@@ -897,6 +898,10 @@ constructs attachment headers.
 
 Request body: `{ "content": "<html>...", "template_type": "invoice" | "contract" | "annual_statement" }` (defaults to `invoice`) plus `"output": "html" | "pdf"` (defaults to `html`). The sample context comes from `build_sample_invoice_context()`, `build_sample_contract_context()`, or `build_sample_annual_statement_context()` in `invoices/template_context.py`. With `output: "html"` the response is `{ "html": "<rendered html>" }`; with `output: "pdf"` the same content runs through the WeasyPrint pipeline (`render_pdf()`) and the response is raw `application/pdf` bytes rendered from sample data. Template rendering errors return `400` with `{ "error": "Template rendering error: ..." }`; missing/blank content returns `400`; unknown `template_type`/`output` values return `400`; content above `MAX_TEMPLATE_CHARS` (500,000) returns `400`; a PDF-stage failure returns a generic `500` (details logged server-side).
 
+Invoice HTML and PDF previews use a fixed SCOR example and omit both QR codes.
+The invoice field catalog offers `{{ formatted_payment_reference }}` and
+`{{ tr.payment_reference }}` for custom templates.
+
 `build_sample_annual_statement_context()` gains `has_behind_meter_generation:
 False` (SPEC-2026-behind-the-meter-generation §5.5): the real
 `generate_annual_statement_pdf()` sets it `True`, and every
@@ -1266,6 +1271,7 @@ The invoice PDF template receives:
 | `participant` | The billed participant, with `full_name`, `title`, `first_name`, `last_name`, address fields and `email` answered from the recipient copy (`FrozenView`); anything else reads the live row |
 | `credit_application_rows` | One `{label, amount_chf}` per credit note applied (`tr.credit_applied` with the credit number; the amount negated), empty without credit. With rows, the totals block lists them after the total and closes with an "Amount due" row (`tr.amount_due`, `invoice.amount_due_chf`), and the summary box shows the amount due instead of the total |
 | `paid_chf` | Sample/catalogue value for the amount received (`"0.00"` in the sample context) |
+| `formatted_payment_reference` | The stored reference grouped for manual entry (§8.4), empty for NON or a nonpositive amount due |
 | `qr_svg` | Swiss QR-Rechnung SVG (or `None`) |
 | `energy_chart_svg` | Period-comparison stacked bar chart SVG (or `None`) |
 | `hourly_profile_chart_svg` | Average hourly consumption profile chart SVG (or `None`) |
@@ -1312,6 +1318,12 @@ all construct a `qrbill.QRBill` with the matching account and reference.
 Only rendering generates the SVG. A payment error leaves the draft unapproved,
 blocks rendering or records a failed email attempt for the affected invoice.
 Other invoices in a batch proceed. NON invoices can omit the slip (§3.1a).
+
+Both slip layouts encode the unspaced `invoice.payment_reference`. For the
+body, group it with `stdnum.ch.esr.format` (QRR) or `stdnum.iso11649.format`
+(SCOR), preserving leading zeros. Show `tr.payment_reference` (de/fr/it/en)
+only with a nonempty value. Later payments and status changes do not affect
+the reference. Stored PDFs and custom templates stay unchanged.
 
 When the invoice content is short enough (`inline_qr_payment` is `true`), the
 QR slip is placed into the 106 mm bottom-margin area of the invoice page via a
@@ -1447,7 +1459,7 @@ Two shapes, split by cost. `InvoiceListSerializer` returns all invoice fields pl
 
 The split exists because the list is the one unbounded read: `AdminInvoicesContent` passes no ZEV filter and walks every invoice in the instance one page at a time, so each nested line item and email-log row is paid for once per invoice across the whole dataset. Measured on 50 invoices × 8 items, one page went from 151.4 KiB to 33.2 KiB (4.6×, 78% smaller) and from 4 queries to 2; at the client walker's 200-page cap that is 29.6 MiB → 6.5 MiB. No list consumer reads the nested arrays — `AdminInvoicesContent` renders `invoice_number`/`zev_name`/`participant_name`/period/`total_chf`/`status`, and `BillingEmailsPage` reads the annotated latest-email fields before loading history on demand. In `frontend/src/types/api.ts` both fields are optional (`items?`, `email_logs?`). See #488.
 
-Read-only fields: `id`, `invoice_number`, `created_at`, `updated_at`, `pdf_file`, plus all billing-engine/workflow fields that never come from client input: `status`, `total_local_kwh`, `total_grid_kwh`, `total_feed_in_kwh`, `total_local_sold_kwh`, `local_sale_chf`, `local_sale_feed_in_chf`, `subtotal_chf`, `vat_rate`, `vat_base_chf`, `vat_chf`, `total_chf`, `period_start`, `period_end`, `zev`, `participant`, `sent_at`, `approved_at`, `due_date` (plus `pdf_status` and `embedded_vat_chf`). Generic create/update/partial_update endpoints are not exposed; creation happens only via `generate`/`generate-all`, mutations only via the workflow actions.
+Read-only fields include `id`, `invoice_number`, `reference_type`, `payment_reference`, `payment_iban`, `created_at`, `updated_at`, `pdf_file`, `status`, `total_local_kwh`, `total_grid_kwh`, `total_feed_in_kwh`, `total_local_sold_kwh`, `local_sale_chf`, `local_sale_feed_in_chf`, `subtotal_chf`, `vat_rate`, `vat_base_chf`, `vat_chf`, `total_chf`, `period_start`, `period_end`, `zev`, `participant`, `sent_at`, `approved_at`, `due_date`, `pdf_status` and `embedded_vat_chf`. Only `generate`/`generate-all` create invoices. Workflow actions handle mutations.
 
 ### 9.2 InvoiceItemSerializer
 
@@ -1655,7 +1667,7 @@ visibility, restored access, and strict selection with a second membership.
 | File | Test class | Validates |
 |---|---|---|
 | `test_document_parties.py` | `CopyContentTests`, `FreezeTests`, `BatchApprovalTests`, `BackfillMigrationTests` (10) | §3.1a: copy content (owner row or ZEV name), a draft follows today's data and stores it, approval freezes it (PDF context and QR bill unchanged after the owner, IBAN and participant move), a missing copy is filled once, a render racing an approval keeps the approved copy, live fields still reachable, `approve-all` writes it, the migration backfill |
-| `test_payment_reference.py` | 25 test functions (37 cases) | Reference allocation, validation, account changes, legacy invoices, real QR payloads, address limits, mixed batch approval, readiness, delivery and read-only API fields |
+| `test_payment_reference.py` | 26 test functions (43 cases) | Reference allocation, validation, account changes, legacy invoices, real QR payloads, matching body and slip references in all four languages and both layouts, omission for nonpositive amounts due, address limits, mixed batch approval, readiness, delivery and read-only API fields |
 | `test_pdf_approval.py` | Function-based regressions | §3.1a/§8.1: approval invalidation, frozen PDF/QR values, email attachment selection, rollback, missing-PDF/manual-send lifecycle, concurrent publication/failure handling, clearing superseded pending renders, and batch query budget; real PostgreSQL row-lock coverage |
 | `test_invoice_list_filter.py` | `InvoiceStatusFilterTests`, `InvoiceStatusFilterScopingTests` | §5.1: comma-separated `?status=` (single/repeated values, whitespace tolerance, empty = absent, all unknown values → 400, list-only so detail routes are unaffected), status × `zev_id` + role scoping (participant cannot enumerate another ZEV's open invoices), composes with pagination |
 | `test_invoice_list_filter.py` | `InvoiceParticipantAndPeriodFilterTests` | §5.1: `?participant_id=` narrows to that participant and composes with `?status=`, cannot widen an owner's scope, malformed UUID → 400; `?period_from=`/`?period_to=` narrow by period overlap (either alone, both together), malformed date → 400 |
@@ -1689,7 +1701,7 @@ visibility, restored access, and strict selection with a second membership.
 | `test_invoice_numbering.py` | `test_number_allocation_allows_foreign_key_inserts` (2 PostgreSQL cases) | Invoice and contract allocation locks allow a separate audit-event insert to commit before allocation commits |
 | `test_serializers.py` | `InvoiceDescriptionSerializationTests` | §8.9: period suffix stripping in serializer |
 | `test_allowed_actions.py` | `AllowedActionsMatrixTests`, `DestroyHonoursThePredicateTests`, `CorrectionEndpointTests`, `ListQueryCountTests`, `CreditAllowedActionsTests` | §4.5/§6.3: action eligibility by state and role, offers against the delete and correct endpoints, delete concurrency, list query growth, credit refund |
-| `test_template_context.py` | `BuildSampleInvoiceContextTests`, `BuildSampleContractContextTests`, `BuildSampleAnnualStatementContextTests` | §5.7 preview: sample context required keys, invoice number/totals, `grouped_items` structure, formatted dates, recipient address-line preview parity, annual-statement monthly data and chart |
+| `test_template_context.py` | `BuildSampleInvoiceContextTests`, `BuildSampleContractContextTests`, `BuildSampleAnnualStatementContextTests` | §5.7 preview: sample context required keys, invoice number/totals, grouped SCOR example without a slip, `grouped_items` structure, formatted dates, recipient address-line preview parity, annual-statement monthly data and chart |
 | `test_field_catalog.py` | `PdfCatalogResolutionTests` (7), `EmailCatalogResolutionTests` (2), `CatalogPayloadShapeTests` (5) | §5.7/§7.4: sample-path resolution, default-template output coverage, unique/current catalog coverage, four shared production email contexts, payload shape, unknown keys, null SVG/translation examples, and representative preview/example parity |
 | `test_template_admin.py` | `TemplateAdminPermissionTests` (10), `EmailTemplateAdminTests` (4), `TemplateFieldCatalogEndpointTests` (5), plus PDF admin/preview/override/download coverage | §5.7/§7.4: declarative permissions and mutation audits; admin email reads, owner invoice-email read only, with `?language=` selecting the shipped default; participant/unauthenticated read denials (`403`/`401`, no audit event); participant mutation denials (`403`, recorded as `DENIED`); CRUD validation; `fields` on single-template GET responses, and reduced PATCH/DELETE responses |
 | `test_public_invoice_access.py` | `MagicLinkTemplateTests` | §7.4: language-specific shipped magic-link defaults, one global override for every language, and invalid-placeholder fallback |
@@ -1705,7 +1717,7 @@ visibility, restored access, and strict selection with a second membership.
 | `PeriodParticipantStatsTests` | §8.6: per-timestamp participant stats — mid-period transfer splits readings between both holders, gap readings appear on no participant, stats reconcile with engine invoice totals |
 | `SaveInvoicePdfConcurrencyTests` | §8.1: concurrent workflow changes survive the PDF save (only `pdf_file`/`pdf_status`/`updated_at` written back); concurrent delete raises instead of resurrecting the row; database-update failure cleans up the output, and cleanup errors preserve the original failure |
 | `AnnualStatementMonthlyDataTests` | Annual-statement monthly data: per-timestamp attribution across assignment changes, gap readings excluded |
-| `InvoicePdfRenderingTests` | Full WeasyPrint rendering: short invoice → 2 pages, long invoice → 3 pages, savings + many items → 3 pages, all four languages render without error; recipient address-line rendering, escaping and frozen-copy preservation; long-recipient wrapping and QR fallback; inline QR and separate payment slip geometry (106 mm height, bottom-aligned with page bottom) via PDF content-stream inspection; no QR clip rect on the insights page. Regression coverage for the render-time guard: wrapping multi-line descriptions that overflow the inline height estimate still produce exactly one slip (`_count_qr_slips`), and a long dedicated-payment invoice keeps a single bottom-aligned slip on its payment page; a realistic EVU-style invoice with ~5 Abgaben across all four cost categories (energy, grid fees, levies, metering) paginates to ≥3 pages with exactly one slip |
+| `InvoicePdfRenderingTests` | Full WeasyPrint rendering: short invoice → 2 pages, long invoice → 3 pages, savings + many items → 3 pages, all four languages render without error; recipient address-line rendering, escaping and frozen-copy preservation; long-recipient wrapping and QR fallback; full-length QRR and SCOR values fit beside the totals; inline QR and separate payment slip geometry (106 mm height, bottom-aligned with page bottom) via PDF content-stream inspection; no QR clip rect on the insights page. Regression coverage for the render-time guard: wrapping multi-line descriptions that overflow the inline height estimate still produce exactly one slip (`_count_qr_slips`), and a long dedicated-payment invoice keeps a single bottom-aligned slip on its payment page; a realistic EVU-style invoice with ~5 Abgaben across all four cost categories (energy, grid fees, levies, metering) paginates to ≥3 pages with exactly one slip |
 | `TranslationParityTests` | §8.3: all four locales have identical, non-empty translation keys and identical `status_values` keys |
 | `PaletteConsistencyTests` | Chart color constants in `pdf_charts.py` match the CSS variables in the default template |
 | `StatusTranslationTests` | §8.2: `status_display` is localized from `tr["status_values"]` in the template context; an approved, sent or paid invoice has `document_marking` `None` and the default template renders no status line; a draft or cancelled invoice renders the localized marking in all four languages |
@@ -1891,7 +1903,7 @@ visibility, restored access, and strict selection with a second membership.
 - Verify invoice Open in new tab with normal popup blocking enabled and a delayed PDF response.
 - Check participant document tabs, year changes, Retry, blob reuse, and user changes. Confirm manager views expose no participant documents.
 - Verify QR-Rechnung renders with valid IBAN + addresses
-- Verify QR section is absent when addresses are incomplete
+- Check that a payable invoice with incomplete addresses omits the slip for NON and blocks approval for QRR or SCOR.
 
 ---
 

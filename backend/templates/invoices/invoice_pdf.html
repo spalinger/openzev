@@ -291,6 +291,18 @@
             margin-bottom: 1.2mm;
         }
 
+        .payment-reference {
+            break-inside: avoid;
+            margin-bottom: 2mm;
+        }
+
+        .payment-reference dd {
+            color: var(--ink);
+            font-size: 10pt;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
         .totals {
             flex: 0 0 45mm;
             background: var(--brand-pale);
@@ -644,6 +656,12 @@
 
             <section class="invoice-closing">
                 <div class="notes">
+                    {% if formatted_payment_reference %}
+                    <dl class="payment-reference">
+                        <dt class="notes-label">{{ tr.payment_reference }}</dt>
+                        <dd>{{ formatted_payment_reference }}</dd>
+                    </dl>
+                    {% endif %}
                     <div class="notes-label">{{ tr.notes_label }}</div>
                     {% if invoice.notes %}{{ invoice.notes }}{% else %}{{ tr.notes_default }}<br>{{ tr.notes_question }}{% endif %}
                     <div class="thank-you">{{ tr.thank_you }}</div>

@@ -372,6 +372,7 @@ export const de = {
             rounding: 'Rundung auf 5 Rappen (CHF)',
             dueRounding: 'Rundung des zu zahlenden Betrags (CHF)',
             amountDue: 'Zu zahlender Betrag (CHF)',
+            paymentReference: 'Zahlungsreferenz mit Leerzeichen',
             paidChf: 'Erhalten (CHF)',
             creditApplications: 'Verrechnete Gutschrift',
             creditApplicationLoop: 'Schleife über die verrechneten Gutschriften',
