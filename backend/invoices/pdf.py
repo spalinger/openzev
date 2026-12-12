@@ -172,8 +172,6 @@ def _qr_name(block: dict) -> str:
 
 def _build_qr_bill(invoice, issuer, recipient):
     """Validate the same bill at approval, rendering and cached delivery."""
-    from .models import InvoiceStatus
-
     iban = _normalize_text(issuer.get("iban")).replace(" ", "")
     try:
         validate_reference(invoice.reference_type, invoice.payment_reference, invoice.payment_iban)
@@ -181,12 +179,8 @@ def _build_qr_bill(invoice, issuer, recipient):
         raise InvoicePaymentError("Invalid payment reference for this creditor account.") from exc
     structured = invoice.reference_type != "NON"
     if not structured and reference_scheme(iban, False) == "QRR":
-        if invoice.status == InvoiceStatus.DRAFT:
-            raise InvoicePaymentError("This invoice has no ordinary payment account. Regenerate it to use the QR-IBAN.")
-        # Issued on a QR-IBAN before structured references: a QR-IBAN slip needs
-        # a QRR reference, and an issued invoice cannot be regenerated to get one.
-        logger.warning("Skipping QR-Rechnung for %s: issued without a QRR reference on a QR-IBAN.",
-                       invoice.invoice_number)
+        # Older invoices, including drafts, can be viewed without a payment slip.
+        logger.warning("Skipping QR-Rechnung for %s: QR-IBAN without QRR.", invoice.invoice_number)
         return None
     if invoice.payment_reference and iban != invoice.payment_iban:
         raise InvoicePaymentError("The invoice creditor account does not match its payment reference.")
@@ -220,10 +214,14 @@ def _build_qr_bill(invoice, issuer, recipient):
 
 
 def validate_issued_payment(invoice, issuer, recipient):
-    if invoice.amount_due_chf > 0 and (
-        invoice.reference_type != "NON" or reference_scheme(issuer.get("iban"), False) == "QRR"
-    ):
+    from .models import InvoiceStatus
+
+    if invoice.amount_due_chf <= 0:
+        return
+    if invoice.reference_type != "NON":
         _build_qr_bill(invoice, issuer, recipient)
+    elif invoice.status == InvoiceStatus.DRAFT and reference_scheme(issuer.get("iban"), False) == "QRR":
+        raise InvoicePaymentError("Regenerate the draft to add the reference required for a QR-IBAN.")
 
 
 def _build_qr_svg(invoice, issuer: dict | None = None, recipient: dict | None = None) -> str | None:

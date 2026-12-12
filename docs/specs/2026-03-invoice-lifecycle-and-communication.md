@@ -154,12 +154,11 @@ modulo-10 check digit. SCOR prepends `RF` and two ISO 11649 check digits.
 Nonempty references must be unique per account and per ZEV. Only collisions
 on those constraints are retried, up to ten attempts in the billing transaction.
 
-Draft refresh and approval retain the account
-and bank name paired with a structured reference. If the ZEV switches to a
-QR-IBAN, an existing NON draft keeps its last ordinary account. A payable NON
-draft without a recoverable ordinary account requires regeneration to use the QR-IBAN.
-An issued NON invoice whose frozen account is a QR-IBAN (issued before structured
-references) cannot be regenerated, so it renders without a slip, as it did then.
+Draft refresh and approval keep the account and bank name paired with a
+structured reference. After a switch to a QR-IBAN, a NON draft keeps its
+last ordinary account if available. NON invoices on a QR-IBAN still render
+without a slip or body reference. A payable draft in this state must be
+regenerated before approval to use the QR-IBAN.
 
 For a positive `amount_due_chf`, the default PDF shows the structured reference
 above the notes and on the QR slip (§8.4). `InvoiceDetailPage` shows the
@@ -1667,7 +1666,7 @@ visibility, restored access, and strict selection with a second membership.
 | File | Test class | Validates |
 |---|---|---|
 | `test_document_parties.py` | `CopyContentTests`, `FreezeTests`, `BatchApprovalTests`, `BackfillMigrationTests` (10) | §3.1a: copy content (owner row or ZEV name), a draft follows today's data and stores it, approval freezes it (PDF context and QR bill unchanged after the owner, IBAN and participant move), a missing copy is filled once, a render racing an approval keeps the approved copy, live fields still reachable, `approve-all` writes it, the migration backfill |
-| `test_payment_reference.py` | 26 test functions (43 cases) | Reference allocation, validation, account changes, legacy invoices, real QR payloads, matching body and slip references in all four languages and both layouts, omission for nonpositive amounts due, address limits, mixed batch approval, readiness, delivery and read-only API fields |
+| `test_payment_reference.py` | 26 test functions (44 cases) | Reference allocation, validation, account changes, legacy drafts and issued invoices, real QR payloads, matching body and slip references in all four languages and both layouts, omission for nonpositive amounts due, address limits, mixed batch approval, readiness, delivery and read-only API fields |
 | `test_pdf_approval.py` | Function-based regressions | §3.1a/§8.1: approval invalidation, frozen PDF/QR values, email attachment selection, rollback, missing-PDF/manual-send lifecycle, concurrent publication/failure handling, clearing superseded pending renders, and batch query budget; real PostgreSQL row-lock coverage |
 | `test_invoice_list_filter.py` | `InvoiceStatusFilterTests`, `InvoiceStatusFilterScopingTests` | §5.1: comma-separated `?status=` (single/repeated values, whitespace tolerance, empty = absent, all unknown values → 400, list-only so detail routes are unaffected), status × `zev_id` + role scoping (participant cannot enumerate another ZEV's open invoices), composes with pagination |
 | `test_invoice_list_filter.py` | `InvoiceParticipantAndPeriodFilterTests` | §5.1: `?participant_id=` narrows to that participant and composes with `?status=`, cannot widen an owner's scope, malformed UUID → 400; `?period_from=`/`?period_to=` narrow by period overlap (either alone, both together), malformed date → 400 |

@@ -21,7 +21,7 @@ from .pdf_translations import INVOICE_TRANSLATIONS
 from .readiness import compute_readiness
 from .serializers import InvoiceSerializer
 from .tasks import _render_pdfs, send_invoice_email_task
-from .workflow import InvoicePaymentError, InvoiceWorkflowError, approve_invoice
+from .workflow import InvoicePaymentError, approve_invoice
 
 pytestmark = pytest.mark.django_db
 ORDINARY = "CH9300762011623852957"
@@ -170,14 +170,18 @@ def test_creditor_number_rejects_short_and_non_numeric_prefixes():
         assert "qr_creditor_number" in serializer.errors
 
 
-def test_legacy_invoice_keeps_non_after_scor_is_enabled():
-    participant = participant_for(ORDINARY, scor_enabled=True)
+@pytest.mark.parametrize("account", [ORDINARY, QR])
+def test_legacy_draft_renders_without_allocating_a_reference(account):
+    participant = participant_for(account, scor_enabled=True)
     legacy = Invoice.objects.create(
         invoice_number="LEGACY", zev=participant.zev, participant=participant,
-        period_start=START, period_end=END, total_chf=10,
+        period_start=START, period_end=END, total_chf=10, issuer={"iban": account},
     )
     context = _build_template_context(legacy)
-    assert "LEGACY" in context["qr_svg"]
+    if account == QR:
+        assert context["qr_svg"] is None
+    else:
+        assert "LEGACY" in context["qr_svg"]
     assert_no_body_reference(context)
     legacy.refresh_from_db()
     assert (legacy.reference_type, legacy.payment_reference) == ("NON", "")
@@ -302,13 +306,12 @@ def test_readiness_limits_recipient_names():
     assert detail["more_recipient_addresses"] == 1 and detail["missing_payment_addresses"] == 4
 
 
-def test_non_draft_without_ordinary_account_requires_regeneration():
+def test_switch_to_qr_iban_without_a_previous_account_blocks_approval():
     invoice = payable_draft(participant_for(""))
     invoice.zev.bank_iban = QR
     invoice.zev.save(update_fields=["bank_iban"])
+    assert _build_qr_svg(invoice) is None
     with pytest.raises(InvoicePaymentError, match="Regenerate"):
-        generate_pdf(invoice)
-    with pytest.raises(InvoiceWorkflowError, match="Regenerate"):
         approve_invoice(invoice)
     invoice.refresh_from_db()
     assert invoice.status == "draft" and not invoice.payment_reference

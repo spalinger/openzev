@@ -550,6 +550,9 @@ details and explains why. Other drafts proceed. For a structured payment
 slip, check both addresses. The first address line allows 70 characters
 and the city allows 35. Correct the details and approve again.
 
+If a payable draft has a QR-IBAN but no reference, its PDF opens without
+a payment slip. Regenerate the draft before approval to use that account.
+
 ## Generating and Managing PDFs
 
 PDF generation is a separate step from invoice creation.
