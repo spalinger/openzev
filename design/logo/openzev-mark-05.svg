@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="openZEV">
+  <title>openZEV</title>
+  <desc>Six hexagons with house cutouts share a twelve-ray sun with a lightning bolt.</desc>
+  <defs>
+    <path id="m5-cell" fill-rule="evenodd" d="M-10 -72Q0 -78 10 -72L56 -45Q66 -39 66 -27V27Q66 39 56 45L10 72Q0 78 -10 72L-56 45Q-66 39 -66 27V-27Q-66 -39 -56 -45ZM-5 -33Q0 -38 5 -33L39 -2Q43 2 38 2H32V32Q32 38 26 38H11V17Q11 13 7 13H-7Q-11 13 -11 17V38H-26Q-32 38 -32 32V2H-38Q-43 2 -39 -2Z"/>
+  </defs>
+  <style>
+    @media (max-width: 32px) {
+      .m5-rays { display: none }
+      .m5-sun { transform: scale(1.4) }
+    }
+  </style>
+  <g transform="translate(256 256)" fill="#e8f0ec">
+    <use href="#m5-cell" transform="translate(175 0) scale(0.94)"/>
+    <use href="#m5-cell" transform="translate(87.5 151.55) scale(0.94)"/>
+    <use href="#m5-cell" transform="translate(-87.5 151.55) scale(0.94)"/>
+    <use href="#m5-cell" transform="translate(-175 0) scale(0.94)"/>
+    <use href="#m5-cell" transform="translate(-87.5 -151.55) scale(0.94)"/>
+    <use href="#m5-cell" transform="translate(87.5 -151.55) scale(0.94)"/>
+  </g>
+  <g class="m5-rays" transform="translate(256 256)" fill="none" stroke="#f6c213" stroke-width="17" stroke-linecap="round">
+    <path d="M0 -85V-146M0 85V146M-73.61 -42.5L-126.44 -73M73.61 42.5L126.44 73M73.61 -42.5L126.44 -73M-73.61 42.5L-126.44 73"/>
+    <path stroke="#bfa05a" d="M84 0H95M-84 0H-95M42 72.75L47.5 82.27M-42 -72.75L-47.5 -82.27M42 -72.75L47.5 -82.27M-42 72.75L-47.5 82.27"/>
+  </g>
+  <g transform="translate(256 256)">
+    <g class="m5-sun">
+      <circle cx="0" cy="0" r="64" fill="#f6c213"/>
+      <path fill="#0d2b1d" transform="scale(0.8)" d="M20 -54Q27 -61 24 -51L12 -13H39Q48 -13 42 -6L-20 54Q-27 61 -24 51L-12 13H-39Q-48 13 -42 6Z"/>
+    </g>
+  </g>
+</svg>

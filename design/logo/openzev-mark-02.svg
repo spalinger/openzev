@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="openZEV">
+  <title>openZEV</title>
+  <desc>Five homes around a sun with alternating rays and a dark bolt.</desc>
+  <defs>
+    <path id="m2-house" d="M-7 -48Q0 -54 7 -48L54 -5Q59 0 52 0H44V42Q44 51 35 51H15V22Q15 16 9 16H-9Q-15 16 -15 22V51H-35Q-44 51 -44 42V0H-52Q-59 0 -54 -5Z"/>
+    <path id="m2-ray" d="M-13 -99Q-14 -94 -9 -94H9Q14 -94 13 -99L8 -120Q7 -125 3 -125H-3Q-7 -125 -8 -120Z"/>
+    <path id="m2-long" d="M-13 -99Q-14 -94 -9 -94H9Q14 -94 13 -99L7 -145Q6 -150 2 -150H-2Q-6 -150 -7 -145Z"/>
+  </defs>
+  <style>
+    @media (max-width: 28px) {
+      .m2-rays { display: none }
+      .m2-sun { transform: scale(1.25) }
+    }
+    @media (max-width: 23px) {
+      .m2-bolt { transform: scale(1.14) }
+      .m2-sun { transform: translateY(-10px) scale(1.45) }
+    }
+  </style>
+  <g transform="translate(256 266)">
+    <g class="m2-rays" fill="#f6c213">
+      <use href="#m2-ray" xlink:href="#m2-ray"/>
+      <use href="#m2-ray" xlink:href="#m2-ray" transform="rotate(72)"/>
+      <use href="#m2-ray" xlink:href="#m2-ray" transform="rotate(144)"/>
+      <use href="#m2-ray" xlink:href="#m2-ray" transform="rotate(-144)"/>
+      <use href="#m2-ray" xlink:href="#m2-ray" transform="rotate(-72)"/>
+      <use href="#m2-long" xlink:href="#m2-long" transform="rotate(36)"/>
+      <use href="#m2-long" xlink:href="#m2-long" transform="rotate(108)"/>
+      <use href="#m2-long" xlink:href="#m2-long" transform="rotate(180)"/>
+      <use href="#m2-long" xlink:href="#m2-long" transform="rotate(-108)"/>
+      <use href="#m2-long" xlink:href="#m2-long" transform="rotate(-36)"/>
+    </g>
+    <g fill="#e8f0ec">
+      <use href="#m2-house" xlink:href="#m2-house" transform="translate(0 -190)"/>
+      <use href="#m2-house" xlink:href="#m2-house" transform="translate(181 -59)"/>
+      <use href="#m2-house" xlink:href="#m2-house" transform="translate(112 154)"/>
+      <use href="#m2-house" xlink:href="#m2-house" transform="translate(-112 154)"/>
+      <use href="#m2-house" xlink:href="#m2-house" transform="translate(-181 -59)"/>
+    </g>
+    <g class="m2-sun">
+      <circle r="79" fill="#f6c213"/>
+      <path class="m2-bolt" fill="#0d2b1d" d="M20 -54Q27 -61 24 -51L12 -13H39Q48 -13 42 -6L-20 54Q-27 61 -24 51L-12 13H-39Q-48 13 -42 6Z"/>
+    </g>
+  </g>
+</svg>
