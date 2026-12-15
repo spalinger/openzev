@@ -2578,12 +2578,17 @@ boundary: users share its audit address and per-IP throttle bucket. Increasing
 <a href="https://github.com/splattner/openzev/blob/main/charts/openzev/README.md#reverse-proxies-and-num_proxies">proxy reference</a>
 before changing this topology.</p>
 <blockquote>
-<p><strong><code>/media/</code> is never web-served in production</strong> — invoice files are served
-only through authenticated API endpoints.</p>
+<p><strong>Keep media private.</strong> The supplied production configuration does not serve
+<code>/media/</code>. Custom proxies and storage must also prevent direct access to
+invoice files and export ZIPs. Use the authenticated API for downloads.</p>
 </blockquote>
 <h3 id="5-create-the-first-admin-account">5. Create the first admin account<a class="headerlink" href="#5-create-the-first-admin-account" title="Permanent link">&para;</a></h3>
 <p>See <a href="#creating-the-first-admin-account">Creating the first admin account</a> below.</p>
 <h3 id="6-back-up-and-update">6. Back up and update<a class="headerlink" href="#6-back-up-and-update" title="Permanent link">&para;</a></h3>
+<p><strong>Production requires PostgreSQL.</strong> With <code>DEBUG=False</code>, set <code>DATABASE_URL</code> to
+a <code>postgres://</code> or <code>postgresql://</code> URL before upgrading. Compose sets this
+automatically. For Helm, use <code>database.url</code> or the existing database secret.
+Both application images now omit the MySQL driver.</p>
 <blockquote>
 <p><strong>Credential-provenance upgrade:</strong> when upgrading across <code>accounts.0028</code>/<code>0029</code>,
 use the <a href="https://github.com/splattner/openzev/blob/main/docs/credential-provenance-upgrade.md">maintenance rollout</a> instead of
@@ -2937,7 +2942,13 @@ fails.</p>
 consumption and your weighted community-meter share, even without a personal
 meter. When several current records have consumption, the flow combines them
 into a <strong>Total consumption</strong> node. Disabled communities contribute no consumption.</p>
+<p>Choose <strong>Account</strong> from the user menu. <strong>Profile</strong> opens directly on your
+personal details. Use <strong>Security</strong> to manage sign-in and <strong>Tokens &amp; keys</strong>
+to manage your credentials.</p>
 <p><img alt="Account profile" src="../screenshots/16-account-profile.png" /></p>
+<p>When a list shows warning triangles, the <strong>Needs attention</strong> key explains
+the symbol. The message beside each triangle identifies the issue. An
+underlined message opens the place where you can address it.</p>
 <h2 id="dialogs-and-actions">Dialogs and actions<a class="headerlink" href="#dialogs-and-actions" title="Permanent link">&para;</a></h2>
 <p>Use Tab or Shift+Tab to move between dialog controls. Escape closes an open
 dropdown or calendar first; otherwise Escape or <strong>Close</strong> dismisses the dialog. Background controls are unavailable until the top dialog

@@ -2334,23 +2334,22 @@ earlier interval overlap the period (for example, paid monthly invoices under a
 new quarterly rhythm), the card shows a generation conflict with a link to the
 blocking invoices instead of offering generation. A draft that reaches past the
 period also blocks it: regenerate the draft's full period, or delete it.</p>
-<p>Period resolution and step completion are separate: a period counts as open
-when it holds a draft or
-approved invoice, or a billable participant (active with a meter assignment)
-with no invoice — a partial batch generation therefore keeps the period open
-even after those invoices are sent. The later steps are trailing states, not
-gates: approve/send/pay track the period's active invoices, so an older
-period can be fully sent yet still show an unpaid payments step or an
-unresolved failed delivery. Cancelled invoices are withdrawn and count neither for nor against any
-step — but one still counts as an existing invoice, so it suppresses the
-missing-invoice prompt for its participant until the operator regenerates it.</p>
+<p>A period stays open while it has draft or approved invoices, or while a
+participant who was a member for even one day still needs an invoice.
+For example, sending the meter holder's invoice leaves generation open for
+another member who receives a share of that meter. A cancelled invoice can
+also leave its participant needing a replacement. Approval, sending and payment
+track the period's existing invoices, so a fully sent period can still show an
+outstanding payment or a failed delivery.</p>
 <p>A community created mid-period has no partial first period: billing periods
 align to the calendar, so the first billable one starts at the next aligned
 boundary after the community's start date.</p>
 <p>Three "nothing to do right now" states look similar but behave differently:</p>
 <ul>
-<li><strong>First run</strong> — a brand-new ZEV with no participants <strong>or</strong> no metering
-  points yet shows a setup checklist.</li>
+<li><strong>First run</strong> — a community without participants or meters sees a setup
+  checklist or, if invoices need work, a setup link alongside the period.
+  Overview keeps payment links and unbilled charges visible even after a
+  change of billing interval.</li>
 <li><strong>Awaiting first period</strong> — participants and meters exist, but the first
   billing period has not ended yet. Missing meter assignments, a blank
   IBAN and a missing issuer (or an issuer without a full address) still show
@@ -2359,14 +2358,15 @@ boundary after the community's start date.</p>
   draft/approved, every eligible participant invoiced); Overview shows a quiet
   <strong>No billing work needs attention</strong> message and keeps completed periods collapsed below it.</li>
 </ul>
-<p>An unfinished setup never hides behind a green status: with active
-participants but no current meter assignment Overview says nothing is
-billable yet and links to meter assignment. A missing IBAN, and a missing
+<p>If the community has meters but no active participant holds a current meter
+assignment, Overview links to meter assignment. Without meters, it links to
+adding one. You can still generate invoices. A missing IBAN, and a missing
 issuer or an issuer without a full address, stay visible beside normal period
 work without blocking generation: either way invoices are created without a
 QR bill. The issuer warning links to
 <a href="../02-zev-setup/#people-and-access-tab">ZEV settings → People &amp; access</a>.</p>
-<p>Invoice alerts appear in the matching period card: unresolved failed invoice
+<p>The period card tells you how many billable participants still need an invoice.
+Invoice alerts appear in the matching period card: unresolved failed invoice
 emails (a later successful retry clears the item) and overdue sent invoices.
 Alerts without a billing period, including participant validity endings that
 still hold meter assignments, appear under <strong>Community notices</strong>. Tariff
@@ -2380,9 +2380,9 @@ all-participant charges first, then orders selected bearers alphabetically by
 name in the current language. Missing participant names use their IDs.</p>
 <p>When the community has <a href="../07-tariff-configuration/#one-off-charges">one-off charges</a>
 in a period, the period card gains a <strong>Charges</strong> step between generating and
-approving. It asks you to regenerate draft invoices that were created before a
-charge was added or changed, and warns about a charge nobody can be billed for
-(no member on its date). It stays out of the list for periods without charges.</p>
+approving. It flags drafts with outdated charges and names charges nobody can
+be billed for. Choose <strong>Review invoices</strong> to check stale drafts. Regenerate
+them if the membership dates still apply.</p>
 <h2 id="participant-view-my-documents">Participant View: My Documents<a class="headerlink" href="#participant-view-my-documents" title="Permanent link">&para;</a></h2>
 <p><strong>My documents</strong> (<code>/me/documents</code>) is where a participant finds everything the
 community has delivered to them, invoices included, newest first, in the same
@@ -2573,7 +2573,13 @@ community's start falls back to the default. A failed refresh retains the loaded
 <strong>Retry</strong>.</p>
 <p><img alt="Invoice period overview" src="../screenshots/08-invoices.png" /></p>
 <h3 id="period-overview-table">Period Overview Table<a class="headerlink" href="#period-overview-table" title="Permanent link">&para;</a></h3>
-<p>Each row in the table represents one <strong>participant</strong> who had active metering-point assignments during the period. A participant whose assignment has since ended keeps their row while they still hold an invoice for the period, so email/payment actions on that invoice stay reachable. Columns:</p>
+<p>The table shows everyone who was a member during the period. Members without
+meters can receive shared energy or fees, or a zero-amount draft if no charges apply.
+If membership dates later move outside the period, you can still open the existing
+invoice and manage delivery or payment. A draft outside membership dates
+appears under <strong>Issues</strong>. Choose <strong>Review draft</strong>, then correct the membership
+dates or delete the obsolete draft. <strong>Approve all</strong> stays hidden until you
+resolve these drafts.</p>
 <table>
 <thead>
 <tr>
@@ -2613,8 +2619,12 @@ community's start falls back to the default. A failed refresh retains the loaded
 <li>Problems name missing meters and days, an overlapping invoice that blocks
   generation (an issued one, or a draft reaching past the period),
   a failed PDF, a failed email, or an approved invoice whose participant has no
-  email address (deliver it yourself, then <strong>Mark as Sent</strong>). A settled invoice
-  whose meters were removed shows no missing-data warning.</li>
+  email address (deliver it yourself, then <strong>Mark as Sent</strong>). The metering step
+  shows when a participant has no assigned meters in the period. Only the holder's
+  row lists a shared meter and any days missing from it. If the meter switches
+  from <strong>Personal</strong> to <strong>Community</strong>, the row counts it once and adds up the
+  missing days from both assignments. After a transfer, each holder's row
+  checks only their assigned days.</li>
 <li><strong>Already billed</strong> means one or more sent/paid invoices cover the period,
   for example monthly invoices collectively covering a quarter. No new invoice
   is needed. The link opens one related invoice.</li>
@@ -2622,7 +2632,7 @@ community's start falls back to the default. A failed refresh retains the loaded
 <p>On narrow screens each row becomes a card: name and amount (with <em>CHF</em>)
 first, then the progress and the actions.</p>
 <h3 id="empty-state">Empty State<a class="headerlink" href="#empty-state" title="Permanent link">&para;</a></h3>
-<p>If no participants with active assignments exist for the period, the page shows links to:</p>
+<p>When the period has neither active participants nor existing invoices, the page links to:</p>
 <ul>
 <li><strong>Participants</strong> — to add or check participant records.</li>
 <li><strong>Metering Points</strong> — to check metering-point assignments.</li>
@@ -2681,32 +2691,38 @@ those rows. Select it again or choose <strong>All</strong> to clear it. If the s
 category empties, choose <strong>Show all rows</strong>. Paid invoices appear under <strong>All</strong>
 only. The <strong>Issues</strong> count remains visible while there are problems,
 including when the filter is selected. Changing period or community clears the filter.</p>
-<p>The <strong>batch actions</strong> in the command bar always act on the whole period,
-including rows hidden by a filter. The recommended next step is the page's one
-filled button and names how many invoices it touches (for example <em>Approve 4
-invoices</em>). <strong>Download all PDFs</strong> sits beside it. The remaining operations
-(<strong>Generate all</strong>, <strong>Approve all</strong>, <strong>Send all</strong> or <strong>Regenerate all PDFs</strong>)
-appear as a labelled button if only one applies, or under <strong>More batch actions</strong>. While a
-batch request runs, its controls are disabled. Generation remains disabled
-for queued targets until their invoices arrive. <strong>Send all</strong> counts only
-approved invoices with an email address, and stays disabled while any email
-is being sent or its delivery checked; a row's <strong>Send Email</strong> is disabled
-while that invoice's delivery is checked.</p>
+<p><strong>Batch actions</strong> cover the whole period, including filtered-out rows.
+The filled button shows the recommended action and its scope, such as
+<em>Approve 4 invoices</em>. Other actions appear beside it or under <strong>More batch
+actions</strong>. <strong>Send all</strong> counts approved invoices with an email address.
+It stays disabled while any delivery is in progress or being checked.
+The row’s <strong>Send Email</strong> stays disabled during its own delivery check.</p>
 <h2 id="generating-invoices">Generating Invoices<a class="headerlink" href="#generating-invoices" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Navigate to the desired billing period.</li>
 <li>Check the <strong>Issues</strong> filter (shown only while there are issues) — ensure metering data is complete for the participants you want to invoice.</li>
-<li>Click <strong>Generate invoice</strong> on a participant's row, or the recommended batch
-   action (<em>Generate n invoices</em>) in the command bar. Generating all runs in
-   the background: each row shows <em>Creating invoice…</em> until its invoice
-   arrives.</li>
+<li>Click <strong>Generate invoice</strong> on one row or use the batch action. Check both
+   counts first. <em>Generate 1 invoice and replace 2 drafts</em> recalculates both
+   drafts and assigns new invoice numbers. To keep the drafts, generate the
+   missing invoice individually.</li>
 </ol>
+<p>Each queued row shows <em>Creating invoice…</em> until its new invoice arrives.
+During that time you cannot approve or delete that draft from the list,
+and batch generation and approval are disabled.</p>
 <p>The page watches for queued invoices and their PDFs for up to 90 seconds,
 including while the worker has not created any invoices yet. If processing
 takes longer, a warning says it has not finished: reload the page to check the
 result before generating again. Changing period or
 community stops watching the previous period.</p>
 <p>The system calculates energy allocation and applies tariffs, creating a <strong>Draft</strong> invoice.</p>
+<p>Consumption and production readings in a community must use the same interval
+for the whole billing period. Statutory feed-in premium billing requires
+quarter-hour readings. Daily totals match production and consumption across
+the whole day, even if they occurred at different times. Static tariffs use
+the rate at the reading start for the entire interval. Use finer readings
+to distinguish time bands or match simultaneous use.</p>
+<p>For older hourly imports, see
+<a href="../05-metering-import/#repairing-older-hourly-imports">Repairing older hourly imports</a>.</p>
 <p>Concurrent generation requests for the same participant run in sequence.
 The regeneration rules below apply to overlapping billing periods.</p>
 <p>Price-source errors offer <strong>Review tariffs</strong>. Processing timeouts offer a status
@@ -2808,11 +2824,14 @@ PDF does:</p>
 <ul>
 <li><strong>Total CHF</strong> (the dark tile) — the final invoiced amount.</li>
 <li><strong>Subtotal CHF</strong> — amount before VAT.</li>
-<li><strong>VAT CHF</strong> — the VAT portion. For a VAT-registered ZEV that pays a producer
-  for their electricity, the VAT is charged on what the ZEV supplies, so it
-  does not equal the subtotal times the rate; the invoice PDF below lists the
-  producer credit after the VAT.</li>
+<li><strong>VAT CHF</strong> — the VAT recorded on the invoice. For a VAT-registered ZEV,
+  the PDF shows a supplies subtotal when it lists a producer settlement or
+  pass-through expense separately after VAT. This breakdown follows the VAT
+  base stored on that invoice. Credit notes also use the original VAT.</li>
 </ul>
+<p>If your registered ZEV has drafts from before the feed-in VAT change,
+regenerate those with feed-in before individual or bulk approval. Approval
+alone does not apply the current <a href="../08-billing-allocation-explained/#rounding-and-vat">billing rules</a>.</p>
 <p>When the ZEV rounds to 5 Rappen (<a href="../02-zev-setup/#rounding-to-5-rappen">setup</a>),
 the total tile notes the rounding it contains, for example <em>incl. rounding
 CHF -0.01</em>.</p>
@@ -2877,7 +2896,7 @@ the failure appears in the audit log.</p>
 <a href="../14-admin-console/#invoice-pdf-templates">update the PDF template</a>, then regenerate the affected PDFs.</p>
 <h2 id="participant-access-links">Participant Access Links<a class="headerlink" href="#participant-access-links" title="Permanent link">&para;</a></h2>
 <p>Only relevant if you turned on <strong>Participant QR code on the invoice</strong> — see <a href="../02-zev-setup/#participant-access-from-the-invoice">ZEV Setup → Participant Access from the Invoice</a>. It is off by default.</p>
-<p>When it is on, every invoice you generate carries a QR code on its insights page that opens that one invoice without an account. The invoice detail page then shows a <strong>Participant access link</strong> card with:</p>
+<p>When it is on, every invoice you generate carries a QR code on its insights page that opens that one invoice without an account. The public page includes the <a href="../14-admin-console/#privacy">operator's privacy notice</a> in the invoice language when available. The invoice detail page then shows a <strong>Participant access link</strong> card with:</p>
 <ul>
 <li><strong>Printed since</strong> — when the link was first minted, which is when the invoice first got a PDF.</li>
 <li><strong>Last opened</strong> — the last time somebody scanned it, or <strong>Never opened</strong>. Recorded at most once per hour, so it answers "has this been read at all?" rather than "how often". This is a useful thing to check before chasing a payment.</li>
@@ -3118,13 +3137,13 @@ appears above the page title.</p>
 <h3 id="no-participants-appear-in-the-period-overview">No participants appear in the period overview<a class="headerlink" href="#no-participants-appear-in-the-period-overview" title="Permanent link">&para;</a></h3>
 <p><strong>Causes:</strong></p>
 <ul>
-<li>No active participants with metering-point assignments overlapping the selected period.</li>
+<li>No participant's membership dates overlap the selected period and there are no invoices for those exact dates.</li>
 <li>The wrong ZEV is selected (check the community name above the page title).</li>
 </ul>
 <p><strong>Fix:</strong></p>
 <ol>
 <li>Check the community name above the page title (click it to choose another).</li>
-<li>Verify that <a href="../03-participant-management/">Participants</a> exist and have <a href="../04-metering-points/">metering-point assignments</a> covering the period.</li>
+<li>Check that the participant's start and end dates include at least one day in the period. See <a href="../03-participant-management/">Participant Management</a>.</li>
 </ol>
 <h3 id="invoice-totals-look-wrong">Invoice totals look wrong<a class="headerlink" href="#invoice-totals-look-wrong" title="Permanent link">&para;</a></h3>
 <ol>

@@ -1185,6 +1185,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Privacy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#vat" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2068,6 +2079,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#privacy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Privacy
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#vat" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2535,7 +2557,7 @@ anchor links; the product term is now <strong>Platform</strong>.</p>
 <li><strong>Overview</strong> (<code>/admin</code>) — KPIs · ZEVs · All invoices · Dynamic price sources · Platform audit log · System health</li>
 <li><strong>Accounts</strong> (<code>/admin/accounts</code>) — Users · API keys</li>
 <li><strong>Templates</strong> (<code>/admin/templates</code>) — PDF templates · Email templates</li>
-<li><strong>Settings</strong> (<code>/admin/system-settings</code>) — Regional Settings · Functions · OAuth · Security · VAT · Backup</li>
+<li><strong>Settings</strong> (<code>/admin/system-settings</code>) — Regional Settings · Functions · OAuth · Security · Privacy · VAT · Backup</li>
 </ul>
 <p>The existing <code>/admin/zevs</code> and <code>/admin/invoices</code> addresses open their matching
 Overview tabs. Legacy routes (<code>/admin/audit-logs</code>, <code>/admin/api-keys</code>,
@@ -2593,9 +2615,9 @@ price series described in <a href="../07-tariff-configuration/#dynamic-tariffs">
 A source is <strong>global</strong>: it is not owned by any one ZEV, and any number of
 communities on the same operator product share one fetch, so this console is
 the only place to see and manage all of them at once.</p>
-<p>KPIs at the top show how many sources are configured, how many price points
-are stored across all of them, how many sources are reused by more than one
-ZEV, and how many currently have a failed fetch. The table lists every
+<p>Use <strong>New source</strong> in the empty list to add the first source. Once a source
+exists, the same action appears above the table. If any fetch failed, a count
+appears above the affected list. The table lists every
 source with its protocol version, billed component/product, current fetch
 status, last fetch time, stored point count, and how many tariffs/ZEVs
 reuse it.
@@ -2715,6 +2737,39 @@ the matching tab on the Settings page.</p>
 period they get, in <strong>Platform → Settings → Security</strong>. See
 <a href="../11-roles-and-permissions/#requiring-it-for-everyone-administrators">Roles and Permissions → Requiring it for everyone</a>.</p>
 <p>If the policy cannot be loaded initially, the controls stay disabled. Choose <strong>Retry</strong> in the error notice to load it again without reloading the page.</p>
+<h3 id="privacy">Privacy<a class="headerlink" href="#privacy" title="Permanent link">&para;</a></h3>
+<p>Appendix B of the standard <a href="../03-participant-management/#participation-contract">participation contract</a>
+covers membership, metering and billing. Use <strong>Platform → Settings → Privacy</strong>
+to explain how the portal handles data for sign-in, security logs and any
+external services you use. Keep both notices consistent. Editing the public
+notice leaves the contract unchanged.</p>
+<p>Tell readers who is responsible, how to get in touch, why you use their data
+and who receives it. Anyone can read the notice. Leave out account details
+and credentials.</p>
+<p>If your installation runs in Switzerland, you can write “Diese Plattform
+wird in der Schweiz betrieben.” Check external services separately. If you
+share personal data abroad, name the destination countries and any applicable
+safeguards or exceptions.</p>
+<p>Enter up to 4,000 characters of plain text per language and choose <strong>Save</strong>.
+Invitations use the reader's language and invoices use the invoice language.
+If a translation is missing, OpenZEV tries English, German, French, then Italian.
+If all fields are empty, readers see that the operator has yet to publish a notice.
+Review each translation via <strong>Privacy notice</strong> in the login footer or account menu.</p>
+<p>Under <strong>Building map tiles</strong>, enter an HTTPS template such as
+<code>https://tiles.example.org/{z}/{x}/{y}.png</code> and the provider's credit.
+The <code>{s}.</code> subdomain and <code>{r}</code> suffix are optional. Viewers can see the URL,
+so omit secret keys. The provider sees the viewer's IP address and map area.
+Choose a provider that accepts plain-text credit on the map alongside
+OpenStreetMap. Custom links and logos are unsupported.</p>
+<p>To restore the default, choose <strong>Use OpenStreetMap</strong> to clear both fields,
+then <strong>Save</strong>. Open maps pick up changes on their next settings refresh.
+Reload the participants page to refresh immediately.</p>
+<p>Enable the <a href="../03-participant-management/#map">participants map</a> under <strong>Functions</strong>.
+When enabled, automatic lookup sends the building's street, postcode and city
+to OpenStreetMap Nominatim regardless of tile provider. <strong>Locate from address</strong>
+sends the same data even when the map is off. Enter coordinates manually to
+avoid this request. Keep personal and confidential data out of
+<a href="https://operations.osmfoundation.org/policies/nominatim/">public Nominatim queries</a>.</p>
 <h3 id="vat">VAT<a class="headerlink" href="#vat" title="Permanent link">&para;</a></h3>
 <p>Configure VAT rates in <strong>Platform → Settings → VAT</strong>. See <a href="#vat-settings">VAT Settings</a> for validity-window behavior and the workflow.</p>
 <h2 id="audit-logs">Audit Logs<a class="headerlink" href="#audit-logs" title="Permanent link">&para;</a></h2>
@@ -2832,12 +2887,14 @@ best-effort — a failing probe never breaks the page.</p>
 <p>Automated integrations (imports, monitoring scripts) authenticate with per-user
 API keys.</p>
 <ul>
-<li><strong>Account Profile → API Keys</strong> — a user manages their own keys (create with a
+<li><strong>Account → Tokens &amp; keys</strong> — a user manages their own keys (create with a
   name and expiry, and revoke). See <a href="../16-api-keys/">API Keys</a>.</li>
 <li><strong>Platform → Accounts → Tokens &amp; keys</strong> (<code>/admin/accounts/tokens</code>) — admins can
   filter credentials by user, type or status above the list and <strong>revoke</strong> any
-  of them. Credential owners create their own credentials. The older API key
-  routes redirect here.</li>
+  of them. An empty inventory has no counts or filters. If your filters
+  exclude every credential, choose <strong>Clear filters</strong> to restore the list.
+  Credential owners create their own credentials. The older API key routes
+  redirect here.</li>
 </ul>
 <blockquote>
 <p><strong>Security:</strong> API keys grant the same access as the owning account. Treat them
@@ -2876,19 +2933,18 @@ active for an invoice period, VAT defaults to <strong>0%</strong> in every mode.
 </ul>
 <p>On narrow screens, PDF and email editors place the field reference below the
 editor. PDF previews are shorter to keep the reference within easier reach.</p>
+<p>Open the preview PDF at 100% zoom to check the A4 layout.</p>
 <p>The default invoice PDF includes the recipient's optional second address line.
 For custom templates, insert this after the first address line, or reset the
 template to the default:</p>
 <div class="highlight"><pre><span></span><code>{% if participant.address_line2 %}{{ participant.address_line2 }}<span class="p">&lt;</span><span class="nt">br</span><span class="p">&gt;</span>{% endif %}
 </code></pre></div>
-<p>For a VAT-registered ZEV that pays producers for their electricity, the VAT is
-charged on what the ZEV supplies, not on the subtotal net of the producer
-credit. A custom template prints "Subtotal" and "VAT" side by side and so shows
-a VAT amount that does not match the subtotal. Show <code>producer_credit_chf</code> as its
-own row after the VAT, with <code>invoice.vat_base_chf</code> as the supplies subtotal, or
-reset the template to the default:</p>
+<p>Use the signed <code>producer_credit_chf</code> for local sales and feed-in excluded
+from the stored VAT base. Use <code>pass_through_chf</code> for expenses. Show the
+supplies subtotal if either amount is nonzero.
+Reset the template to the default or use the following rows.</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;</span>
-  {% if producer_credit_chf %}
+  {% if producer_credit_chf or pass_through_chf %}
   <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>{{ tr.supplies_subtotal }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>CHF {{ invoice.vat_base_chf|floatformat:2 }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
   {% else %}
   <span class="p">&lt;</span><span class="nt">td</span><span class="p">&gt;</span>{{ tr.subtotal }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>CHF {{ invoice.subtotal_chf|floatformat:2 }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;</span>
@@ -2896,6 +2952,9 @@ reset the template to the default:</p>
 <span class="p">&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
 {% if invoice.vat_rate &gt; 0 %}
 <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>{{ tr.vat }} ({{ vat_rate_percent|floatformat:1 }}%)<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>CHF {{ invoice.vat_chf|floatformat:2 }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
+{% endif %}
+{% if pass_through_chf %}
+<span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>{{ tr.pass_through }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>CHF {{ pass_through_chf|floatformat:2 }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
 {% endif %}
 {% if producer_credit_chf %}
 <span class="p">&lt;</span><span class="nt">tr</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>{{ tr.producer_credit }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;</span><span class="nt">td</span><span class="p">&gt;</span>CHF {{ producer_credit_chf|floatformat:2 }}<span class="p">&lt;/</span><span class="nt">td</span><span class="p">&gt;&lt;/</span><span class="nt">tr</span><span class="p">&gt;</span>
@@ -3117,7 +3176,7 @@ message when available, so you can correct the template and retry.</p>
 </tr>
 <tr>
 <td><strong>Actions</strong></td>
-<td>Delete button, where the invoice can be deleted</td>
+<td>Trash icon where the invoice can be deleted</td>
 </tr>
 </tbody>
 </table>
@@ -3132,8 +3191,8 @@ message when available, so you can correct the template and retry.</p>
 recorded for it or credit notes issued for it; those rows show no Delete
 button (correct such an invoice by credit note instead):</p>
 <ol>
-<li>Click the <strong>Delete</strong> button in the Actions column.</li>
-<li>Confirm the deletion in the confirmation dialog.</li>
+<li>Select the trash icon in the <strong>Actions</strong> column.</li>
+<li>Check the invoice number, community and participant before confirming deletion.</li>
 </ol>
 <blockquote>
 <p><strong>Warning:</strong> Deleting an invoice is permanent and cannot be undone. The invoice and its associated PDF are removed.</p>
